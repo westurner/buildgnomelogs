@@ -1,0 +1,26 @@
+FROM fedora:43
+
+RUN --mount=type=cache,target=/var/cache/dnf,sharing=locked \
+    --mount=type=cache,target=/var/lib/dnf,sharing=locked \
+    --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
+    dnf -y install --setopt=keepcache=1 \
+    appstream \
+    desktop-file-utils \
+    gcc \
+    gettext \
+    git \
+    glib2-devel \
+    gtk4-devel \
+    itstool \
+    libadwaita-devel \
+    make \
+    meson \
+    ninja-build \
+    python3-jinja2 \
+    systemd-devel \
+    yelp-tools \
+    dbus-x11 \
+    xauth
+    # mesa-dri-drivers 
+
+WORKDIR /build
