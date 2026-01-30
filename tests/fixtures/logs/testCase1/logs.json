@@ -1,0 +1,4 @@
+{"MESSAGE": "Starting GNOME Logs Test...", "PRIORITY": "6", "SYSLOG_IDENTIFIER": "gnome-logs-test", "_BOOT_ID": "7b669e273dd04f92a3a04b766db50f17", "__REALTIME_TIMESTAMP": "1769646243780439"}
+{"MESSAGE": "A warning message example", "PRIORITY": "4", "SYSLOG_IDENTIFIER": "gnome-logs-test", "_BOOT_ID": "7b669e273dd04f92a3a04b766db50f17", "__REALTIME_TIMESTAMP": "1769646243780515"}
+{"MESSAGE": "An error that should appear in important", "PRIORITY": "3", "SYSLOG_IDENTIFIER": "gnome-logs-test", "_BOOT_ID": "7b669e273dd04f92a3a04b766db50f17", "__REALTIME_TIMESTAMP": "1769646243780568"}
+{"MESSAGE": "Cleaning up...", "PRIORITY": "6", "SYSLOG_IDENTIFIER": "gnome-logs-test", "_BOOT_ID": "7b669e273dd04f92a3a04b766db50f17", "__REALTIME_TIMESTAMP": "1769646243780591"}

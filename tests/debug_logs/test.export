@@ -1,0 +1,8 @@
+MESSAGE=Test Message
+PRIORITY=6
+SYSLOG_IDENTIFIER=test-gen
+
+MESSAGE=Second Message
+PRIORITY=4
+SYSLOG_IDENTIFIER=test-gen
+

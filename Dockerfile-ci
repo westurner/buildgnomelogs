@@ -17,6 +17,14 @@ RUN --mount=type=cache,target=/var/cache/dnf,sharing=locked \
     meson \
     ninja-build \
     python3-jinja2 \
+    python3-dogtail \
+    python3-pytest \
+    python3-tkinter \
+    python3-pip \
+    at-spi2-core \
+    weston \
+    xorg-x11-server-Xwayland \
+    systemd-journal-remote \
     systemd-devel \
     yelp-tools \
     dbus-x11 \
@@ -24,3 +32,5 @@ RUN --mount=type=cache,target=/var/cache/dnf,sharing=locked \
     # mesa-dri-drivers 
 
 WORKDIR /build
+
+RUN pip3 install pyautogui pyjwt python3-xlib

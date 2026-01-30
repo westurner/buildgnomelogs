@@ -3,6 +3,8 @@
 WORKSPACE := $(shell pwd)
 INSTALL_PREFIX := $(WORKSPACE)/install
 SRC_DIR := $(WORKSPACE)/src/gnome-logs
+TEST_LOGS_DIR := $(WORKSPACE)/tests/fixtures/logs/testCase1
+
 WAYLAND_DISPLAY ?= wayland-0
 
 # Setup environment variables for building/running
@@ -30,6 +32,12 @@ run: build
 test: build
 	@echo "--- Running GNOME Logs tests ---"
 	@cd $(SRC_DIR) && meson test -C _build
+
+generate-test-logs:
+	@echo "--- Generating Test Logs ---"
+	mkdir -p $(TEST_LOGS_DIR)
+	python3 $(WORKSPACE)/tests/generate_logs.py | /usr/lib/systemd/systemd-journal-remote --split-mode=none -o $(TEST_LOGS_DIR)/system.journal -
+
 
 clean:
 	@echo "--- Cleaning build directories ---"
@@ -65,14 +73,38 @@ ci-run: ci-image
 			export PKG_CONFIG_PATH=\$$INSTALL_PREFIX/lib64/pkgconfig:\$$INSTALL_PREFIX/share/pkgconfig:\$$PKG_CONFIG_PATH && \
 			export LD_LIBRARY_PATH=\$$INSTALL_PREFIX/lib64:\$$LD_LIBRARY_PATH && \
 			export GSETTINGS_SCHEMA_DIR=\$$INSTALL_PREFIX/share/glib-2.0/schemas && \
+			make generate-test-logs && \
 			cd /build/src/gnome-logs && \
 			echo '--- Launching ---' && \
 			dbus-run-session -- bash -c \" \
-				\$$INSTALL_PREFIX/bin/gnome-logs\""
+				\$$INSTALL_PREFIX/bin/gnome-logs /build/tests/fixtures/logs/testCase1/system.journal\""
 
 ci-run-2:
 		gnome-logs-ci \
 		/bin/bash -c "make build && make test"
+
+test-functional: ci-image
+	@echo "--- Running Functional Tests in Container (Output writes to output.log) ---"
+	set -o pipefail; ${DOCKER} run --rm \
+		--privileged \
+		--net=host \
+		--ipc=host \
+		--device /dev/dri:/dev/dri \
+		-v $(WORKSPACE):/build:Z \
+		-v /tmp/.X11-unix:/tmp/.X11-unix \
+		-v $(XDG_RUNTIME_DIR)/$(WAYLAND_DISPLAY):/run/user/1000/$(WAYLAND_DISPLAY):Z \
+		-v $(XAUTHORITY):/root/.Xauthority:ro \
+		-e DISPLAY=$(DISPLAY) \
+		-e WAYLAND_DISPLAY=$(WAYLAND_DISPLAY) \
+		-e XAUTHORITY=/root/.Xauthority \
+		-e XDG_RUNTIME_DIR=/run/user/1000 \
+		-e PYTHONUNBUFFERED=1 \
+		-e USE_HEADED=$(USE_HEADED) \
+		gnome-logs-ci \
+		/bin/bash -c "chmod +x /build/tests/run_functional_tests.sh && /build/tests/run_functional_tests.sh" 2>&1 | tee test_output.log
+
+ci-test-functional: test-functional
+
 
 
 
